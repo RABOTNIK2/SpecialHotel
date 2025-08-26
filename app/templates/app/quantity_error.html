@@ -1,0 +1,14 @@
+{% extends 'app/base.html' %}
+{% load static %}
+{% block title %}FH | Ошибка Бронирования{% endblock %}
+{% block css_conect %}<link rel="stylesheet" href="{% static 'app/css/auth.css' %}">{% endblock %}
+{% block content %}
+<div class="back">
+    <div class="div-center">
+      <div class="content">
+        <h3>Вы не можете забронировать больше номеров чем имеется</h3>
+        <hr>
+        <a href="{% url 'reservation' hotel %}" class="btn btn-secondary btn-sm" role="button">Вернуться</a>
+      </div>
+    </div>
+{% endblock %}

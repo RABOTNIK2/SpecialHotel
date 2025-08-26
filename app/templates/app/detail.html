@@ -1,0 +1,206 @@
+{% extends 'app/base.html' %}
+{% load static %}
+{% block title %}FH | Отель: {{ hotel.title }} {% endblock %}
+{% block css_conect %}<link rel="stylesheet" href="{% static 'app/css/detail.css' %}">{% endblock %}
+{% block content %}
+<header>
+  <div class="container">
+    <h1 class="logo"></h1>
+
+    <nav>
+      <ul>
+        <li><h3 class="BBC_label"><img src="{% static 'app/images/icons8-кошачий-след-25 (1).png' %}">Фурри отели</h3></li>
+        <li><a href="{% url 'index' %}">Главная</a></li>
+        {% if user.is_authenticated %}
+          <li><a href="{% url 'profile' user.pk %}">Профиль</a></li>
+        {% else %}
+          <li><a href="{% url 'login' %}">Авторизация</a></li>
+          <li><a href="{% url 'register' %}">Регистрация</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="soply">
+  <h2>{{ hotel.title }}</h2>
+  <ul class="pidor">
+      <li>От {{ hotel.price_per_night }} тугриков</li>
+      <li>{{ hotel.rating }} ★</li>
+  </ul>
+</div>
+<div class="gandon">
+  <div id="xyi_slona">
+    <div id="hotelCarousel" class="carousel slide">
+      <div class="carousel-indicators">
+        {% for img in hotel_image %}
+          <button type="button" data-bs-target="#hotelCarousel" 
+                  data-bs-slide-to="{{ forloop.counter0 }}" 
+                  {% if forloop.first %}class="active" aria-current="true"{% endif %}
+                  aria-label="Slide {{ forloop.counter }}"></button>
+        {% endfor %}
+      </div>
+      <div class="carousel-inner">
+        {% for img in hotel_image %}
+          <div class="carousel-item {% if forloop.first %}active{% endif %}">
+            <img src="{{ img.photos.url }}" class="d-block w-100" alt="Фото отеля {{ hotel.title }}">
+          </div>
+        {% endfor %}
+      </div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#hotelCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Предыдущий</span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#hotelCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Следующий</span>
+      </button>
+    </div>
+  </div>
+  <div class="kopchenka">
+    <div>
+      <h5>Описание</h5>
+      <p>{{ hotel.description }}</p>
+    </div>
+    <div>
+      <h5>Удобства</h5>
+      <ul id="pipec">
+        {% if hotel.free_wi_fi %}
+          <li>
+              <div class="poganec">
+                  <img src="{% static 'app/images/icons8-вай-фай-25.png' %}">
+                  <span> Бесплатный вай фай</span>
+              </div>
+          </li>
+        {% endif %}
+        {% if hotel.meals %}
+          <li>
+              <div class="poganec">
+                  <img src="{% static 'app/images/icons8-вилка-25.png' %}">
+                  <span>Обеды</span>
+              </div>
+          </li>
+        {% endif %}
+        {% if hotel.is_animals %}
+          <li>
+              <div class="poganec">
+                  <img src="{% static 'app/images/icons8-кошачий-след-25.png' %}">
+                  <span>Можно с животными</span>
+              </div>
+          </li>
+        {% endif %}
+        {% if hotel.spa %}
+          <li>
+              <div class="poganec">
+                  <img src="{% static 'app/images/icons8-спа-25.png' %}">
+                  <span>Спа процедуры</span>
+              </div>
+          </li>
+        {% endif %}
+        {% if hotel.conference_room %}
+          <li>
+              <div class="poganec">
+                  <img src="{% static 'app/images/icons8-пустой-винный-бокал-25.png' %}">
+                  <span>Конференц зал</span>
+              </div>
+          </li>
+        {% endif %}
+        {% if hotel.parking %}
+          <li>
+              <div class="poganec">
+                  <img src="{% static 'app/images/icons8-стоянка-25.png' %}">
+                  <span>Парковка</span>
+              </div>
+          </li>
+        {% endif %}
+        {% if hotel.family %}
+          <li>
+              <div class="poganec">
+                  <img src="{% static 'app/images/icons8-малыш-25.png' %}">
+                  <span>Можно с детьми</span>
+              </div>
+          </li>
+        {% endif %}
+      </ul>
+      <p>{{ hotel.amenities }}</p>
+    </div>
+  </div>
+  
+</div>
+<hr>
+<div class="palec">
+  <h2>Наши лучшие работники</h2>
+</div>
+<div class="sosildo">
+  <div class="card-deck mt-5 ml-3 mr-3" id="govnoed">
+    {% for i in workers %}
+      <div class="card" id="slonic">
+        <img class="card-img-top" src="{{ i.image.url }}" alt="Card image cap" id="jopa_kabana">
+        <div class="card-body">
+          <h5 class="card-title">{{ i.worker_name }}</h5>
+          <p class="card-text">Возраст: {{ i.age }}, Опыт работы: {{ i.work_experience }}, Рост: {{ i.height}}, Вес: {{ i.weight }}</p>
+        </div>
+      </div>
+    {% endfor %}
+</div>
+</div>
+
+{% if empty %}
+  <button type="button" class="btn btn-secondary" id="korova" disabled>Мест нет!!</button>
+{% else %}
+  {% if slon and user.is_authenticated %}
+    <a href="{% url 'reservation' hotel.pk %}" class="btn btn-outline-secondary" role="button" id="korova">Забронировать Первым!!</a>
+  {% elif not slon and user.is_authenticated %}
+    {% if kloun %}
+      <a href="{% url 'reservation' hotel.pk %}" class="btn btn-outline-secondary" role="button" id="korova" >Забронировать</a>
+    {% else %}
+      <button type="button" class="btn btn-secondary" id="korova" disabled>Вы уже забронировали</button>
+    {% endif %}
+  {% else %}
+    <a href="{% url 'login'%}" class="btn btn-outline-secondary" role="button" id="korova">С начало авторизируйтесь</a>
+  {% endif %}
+{% endif %}
+
+<hr>
+<section class="content-item" id="comments">
+    <div class="container">   
+    	<div class="row">
+            <div class="col-sm-8">
+              <h3 class="pull-left">Добавить коментарий</h3>   
+              {% if user.is_authenticated %}
+                <form method="POST">
+                    {% csrf_token %}
+                    <fieldset>
+                        <div class="row">
+                            <div class="form-group col-xs-12 col-sm-9 col-lg-10">
+                                {{ form }}
+                            </div>
+                        </div>  	
+                    </fieldset>
+                    <button type="submit" class="btn btn-secondary pull-right">Отправить</button>
+                </form>
+              {% endif %}      
+                <h3>{{ review_count }} Комменты</h3>
+                <hr>
+                {% for i in reviews %}
+                  <div class="media">
+                      <div class="media-body">
+                          <h4 class="media-heading">{{ i.author.name }}</h4></h4>
+                          <p>{{ i.content }}</p>
+                          <p>{{ i.review_rating }} ★</p>
+                            {% if user.is_authenticated and user.pk == i.author.pk %}
+                              <a href="{% url 'annihilate' hotel.pk i.pk %}" class="btn btn-secondary btn-sm" role="button">Удалить</a>
+                              <a href="{% url 'change' hotel.pk i.pk %}" class="btn btn-secondary btn-sm" role="button">Изменить</a>
+                            {% endif %}  
+                          <ul class="list-unstyled list-inline media-detail pull-left">
+                              <li><i class="fa fa-calendar"></i>{{ i.posted_at }}</li>
+                          </ul>
+                      </div>
+                  </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

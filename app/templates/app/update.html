@@ -1,0 +1,21 @@
+{% extends 'app/base.html' %}
+{% load static %}
+{% block css_conect %}<link rel="stylesheet" href="{% static 'app/css/auth.css' %}">{% endblock %}
+{% block title %}FH | Измение данных {% endblock %}
+{% block content %}
+<div class="back">
+  <div class="div-center">
+        <h3>Изменение данных</h3>
+        <hr>
+        <form method="POST">
+          {% csrf_token %}
+          <div class="form-group">
+            {{ form }}
+          </div>
+          <button type="submit" class="btn btn-secondary btn-sm" id="auth_confirm">Изменить</button>
+          <hr>
+        </form>
+        <a href="{% url 'profile' user.pk %}" class="btn btn-secondary btn-sm" role="button">Вернуться</a>
+      </div>
+  </div>
+{% endblock %}

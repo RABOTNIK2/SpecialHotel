@@ -1,0 +1,165 @@
+{% extends 'app/base.html' %}
+{% load static %}
+{% block title %}FH | Главная{% endblock %}
+{% block css_conect %}<link rel="stylesheet" href="{% static 'app/css/index.css' %}">{% endblock %}
+{% block content %}
+    <header>
+  <div class="container">
+    <h1 class="logo"></h1>
+
+    <nav>
+      <ul>  
+        <li><h3 class="BBC_label"><img src="{% static 'app/images/icons8-кошачий-след-25 (1).png' %}">Фурри отели</h3></li>
+        {% if user.is_authenticated %}
+          <li><a href="{% url 'profile' user.pk %}">Профиль</a></li>
+        {% else %}
+          <li><a href="{% url 'login' %}">Авторизация</a></li>
+          <li><a href="{% url 'register' %}">Регистрация</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+    <div class="sperma">
+  <div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12 d-flex justify-content-center right-bck">
+            <div class="registration-right">
+                <h2> Отели </h2>
+                <form method="post" id="selection">
+                  {% csrf_token %}
+                  <div class="categories">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" value=True name="animals">
+                      <label class="form-check-label">
+                        Можно с животными
+                      </label>
+                    </div>
+
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" value=True name="wi_fi">
+                      <label class="form-check-label">
+                        Бесплатный вай-фай
+                      </label>
+                    </div>
+
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" value=True name="family">
+                      <label class="form-check-label">
+                        Можно с детьми
+                      </label>
+                    </div>
+
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" value=True name="meals">
+                      <label class="form-check-label">
+                        Бесплатный обед
+                      </label>
+                    </div>
+
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" value=True name="spa">
+                      <label class="form-check-label">
+                        Спа услуги
+                      </label>
+                    </div>
+
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" value=True name="conference_room">
+                      <label class="form-check-label">
+                        Банкетный зал
+                      </label>
+                    </div>
+
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" value=True name="parking">
+                      <label class="form-check-label">
+                        Парковка
+                      </label>
+                    </div>
+
+                  </div>
+                  <input class="form-control" type="text" name="name_search" placeholder="Название отеля" />
+                  <input class="form-control" type="text" name='city_search' placeholder="Город" />
+                  <select class="form-select bg-light" name='filtering' aria-label="Default select example">
+                      <option selected>Ценовые категории</option>
+                        <option value="lt_500">Меньше 500 тугриков</option>
+                        <option value="from_500_1000">500-1500 тугриков</option>
+                        <option value="gt_1500">Больше 1500 тугриков</option>
+                    </select>
+                  <button class='btn btn-secondary btn-sm' type="submit">Фильтровать</button>
+                </form>
+
+                <form method="post" id="selection">
+                  {% csrf_token %}
+                  <div class="categories">
+                    <button class='btn btn-secondary btn-sm' name="cancel" type="submit">Убрать фильтры</button>
+                  </div>
+                </form>
+                <div class="event-list">
+                  {% for i in hotels %}
+                      <div class="card flex-row">
+                        {% with i.hotelsimage_set.all as images %}
+                            <div id="carousel{{ i.pk }}" class="carousel slide">
+                          <div class="carousel-inner">
+                            {% for j in images %}
+                              <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                <img src="{{ j.photos.url }}" class="d-block w-100" alt="Фото отеля">
+                              </div>
+                            {% endfor %}
+                          </div>
+                          <button class="carousel-control-prev" type="button" data-bs-target="#carousel{{ i.pk }}" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Previous</span>
+                          </button>
+                          <button class="carousel-control-next" type="button" data-bs-target="#carousel{{ i.pk }}" data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Next</span>
+                          </button>
+                        </div>
+                        {% endwith %}
+
+                          <div class="card-body">
+                              <h4 id="joposranchik">{{ i.adress }}</h4>
+                              <h4 class="card-title h5 h4-sm"><i class="fas fa-caret-right" aria-hidden="true"></i><span>{{ i.rating }} ★</span> </h4>
+                              <p class="card-text"><h3>{{ i.title }}</h3></p>
+                              <p class="card-text">Цена за ночь: {{ i.price_per_night }} тугриков</p>
+                              <div class="spermoglot">
+                                {% if i.is_animals %}
+                                  <img src="{% static 'app/images/icons8-кошачий-след-25.png' %}" title="С животными">
+                                {% endif %}
+                                {% if i.free_wi_fi %}
+                                  <img src="{% static 'app/images/icons8-вай-фай-25.png' %}" title="Бесплатный вай вай">
+                                {% endif %}
+                                {% if i.family %}
+                                  <img src="{% static 'app/images/icons8-малыш-25.png' %}" title="Семейный">
+                                {% endif %}
+                                {% if i.meals %}
+                                  <img src="{% static 'app/images/icons8-вилка-25.png' %}" title="Обеды">
+                                {% endif %}
+                                {% if i.spa %}
+                                  <img src="{% static 'app/images/icons8-спа-25.png' %}" title="Спа">
+                                {% endif %}
+                                {% if i.conference_room %}
+                                  <img src="{% static 'app/images/icons8-пустой-винный-бокал-25.png' %}" title="Банкетный зал">
+                                {% endif %}
+                                {% if i.parking %}
+                                  <img src="{% static 'app/images/icons8-стоянка-25.png' %}" title="Парковка">
+                                {% endif %}
+                              </div>
+                              <a href="{% url 'detail' i.pk %}" class="btn btn-secondary btn-sm" role="button">Читать далее...</a>
+                          </div>
+                      </div>
+                  {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+{% endblock %}
+
+
+
